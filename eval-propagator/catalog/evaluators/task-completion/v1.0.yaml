@@ -1,0 +1,27 @@
+# Released version 1.0 of task-completion. Never edit a released version: add v1.1.yaml instead.
+changelog: First release of major 1.
+description: >-
+  Judges whether a multi-step agent completed the user's task by the end of the trace.
+type: llm_as_judge
+prompt:
+  - role: system
+    content: You evaluate whether an AI agent completed the task the user asked for.
+  - role: user
+    content: |
+      Below is the full conversation of one agent run, including tool calls and tool results.
+
+      {{messages}}
+
+      Did the agent complete the user's task? Answer true only if the final state satisfies the request without
+      the user needing to intervene. Failed tool calls that the agent recovered from are acceptable.
+outputDefinition:
+  dataType: BOOLEAN
+  scoreReasoningInstructions: Name the task, and what was or was not achieved.
+modelConfig: null
+variableMapping:
+  - {variable: messages, source: threads, jsonPath: "$[0].messages"}
+defaultRule:
+  target: trace
+  sampling: 0.1
+  filter:
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}

@@ -1,0 +1,7 @@
+# Family-level metadata for pii-leak. Lifecycle is set per major; versions live in v<major>.<minor>.yaml.
+key: pii-leak
+title: PII leak in output
+owner: ai-platform
+labels: [baseline, safety, privacy]
+majors:
+  1: {lifecycle: active}

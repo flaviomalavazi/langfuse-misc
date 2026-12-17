@@ -1,0 +1,33 @@
+# Nightly: detect drift (platform evaluators or rules edited in the UI, projects out of sync) in every enabled
+# project, without changing anything. Projects with `updates: manual` only show pending updates as warnings.
+name: eval-catalog / drift check
+
+on:
+  schedule:
+    - cron: "17 9 * * 1-5"   # 09:17 UTC, weekdays
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+      - name: Export Langfuse keys
+        env: { ALL_SECRETS: "${{ toJSON(secrets) }}" }
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          for k, v in json.loads(os.environ["ALL_SECRETS"]).items():
+              if k.startswith("LANGFUSE_") and "\n" not in v:
+                  print(f"{k}={v}")
+          PY
+      # Exit code 2 (changes pending) fails the job, which notifies the platform team.
+      - run: eval-propagator plan --detailed-exitcode --markdown-out drift.md
+      - run: eval-propagator status
+        if: always()

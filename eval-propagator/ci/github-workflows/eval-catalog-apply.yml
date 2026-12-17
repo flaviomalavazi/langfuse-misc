@@ -1,0 +1,130 @@
+# Merge to main: deploy every project whose desired state changed, each project in its own job.
+#   - projects/<name>.yaml changed                      -> that project
+#   - a catalog version / bundle / setting it uses changed -> every project that runs it (pins hold projects back)
+#   - the propagator's own code (src/, pyproject.toml) changed -> every project
+# Manual runs deploy one project, or all of them, and can prune retired objects.
+name: eval-catalog / apply
+
+on:
+  push:
+    branches: [main]
+    paths: ["catalog/**", "projects/**", "settings.yaml", "src/**", "pyproject.toml"]
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Only this project (blank = every enabled project)"
+        required: false
+      prune:
+        description: "Delete retired / unsubscribed platform evaluators and rules (scores are kept)"
+        type: boolean
+        default: false
+
+# Never run two deploys at once; queue them instead.
+concurrency:
+  group: eval-propagator-apply
+  cancel-in-progress: false
+
+jobs:
+  affected:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    outputs:
+      projects: ${{ steps.pick.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+      - run: eval-propagator validate
+      - name: Pick projects
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          ONLY_PROJECT: ${{ inputs.project }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$ONLY_PROJECT" ]; then
+            eval-propagator render --project "$ONLY_PROJECT" > /dev/null   # fails fast on an unknown name
+            echo "projects=[\"$ONLY_PROJECT\"]" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "projects=$(eval-propagator affected --all --format json)" >> "$GITHUB_OUTPUT"
+          else
+            # A first push or a force push has no usable `before`; `affected` then selects every project.
+            echo "projects=$(eval-propagator affected --base "$BEFORE" --format json)" >> "$GITHUB_OUTPUT"
+          fi
+
+  apply:
+    needs: affected
+    if: needs.affected.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    environment: langfuse-production   # add required reviewers on this environment for a manual approval gate
+    strategy:
+      fail-fast: false                 # one project's failure never blocks the others
+      max-parallel: 4
+      matrix:
+        project: ${{ fromJSON(needs.affected.outputs.projects) }}
+    name: apply (${{ matrix.project }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+
+      - name: Export Langfuse keys
+        env: { ALL_SECRETS: "${{ toJSON(secrets) }}" }
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          for k, v in json.loads(os.environ["ALL_SECRETS"]).items():
+              if k.startswith("LANGFUSE_") and "\n" not in v:
+                  print(f"{k}={v}")
+          PY
+
+      # New ledger entries go to a fresh directory; the `ledger` job appends them to ledger/<project>.jsonl on main.
+      - name: Apply ${{ matrix.project }}
+        env:
+          PROJECT: ${{ matrix.project }}
+          PRUNE: ${{ inputs.prune }}
+        run: |
+          ARGS=(--project "$PROJECT" --ledger-dir ledger-new --markdown-out "apply-$PROJECT.md")
+          if [ "$PRUNE" = "true" ]; then ARGS+=(--prune); fi
+          eval-propagator apply --yes "${ARGS[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ledger-${{ matrix.project }}
+          path: |
+            ledger-new/
+            apply-*.md
+          if-no-files-found: ignore
+
+  ledger:
+    needs: apply
+    if: always() && needs.apply.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "ledger-*", path: artifacts, merge-multiple: true }
+      - name: Append new entries to ledger/<project>.jsonl and push
+        run: |
+          shopt -s nullglob
+          mkdir -p ledger
+          files=(artifacts/ledger-new/*.jsonl)
+          if [ ${#files[@]} -eq 0 ]; then echo "No changes were applied."; exit 0; fi
+          git config user.name "eval-propagator[bot]"
+          git config user.email "eval-propagator@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            for f in "${files[@]}"; do cat "$f" >> "ledger/$(basename "$f")"; done
+            git add ledger/
+            git commit -q -m "ledger: eval-propagator run $GITHUB_RUN_ID [skip ci]"
+            git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "could not push the ledger" >&2; exit 1

@@ -1,0 +1,2054 @@
+{
+ "source": "https://raw.githubusercontent.com/langfuse/langfuse/main/web/public/generated/api/openapi.yml",
+ "retrieved": "2026-12-17",
+ "schemas": {
+  "ArrayOptionsEvaluationRuleFilter": {
+   "title": "ArrayOptionsEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleArrayOptionsFilterOperator"
+    },
+    "value": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "BooleanEvaluationRuleFilter": {
+   "title": "BooleanEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleBooleanFilterOperator"
+    },
+    "value": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "CategoryOptionsEvaluationRuleFilter": {
+   "title": "CategoryOptionsEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleOptionsFilterOperator"
+    },
+    "value": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "column",
+    "key",
+    "operator",
+    "value"
+   ]
+  },
+  "CodeEvaluator": {
+   "title": "CodeEvaluator",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "code"
+    },
+    "sourceCode": {
+     "type": "string"
+    },
+    "sourceCodeLanguage": {
+     "$ref": "#/components/schemas/CodeEvaluatorSourceCodeLanguage"
+    }
+   },
+   "required": [
+    "type",
+    "sourceCode",
+    "sourceCodeLanguage"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorBase"
+    }
+   ]
+  },
+  "CodeEvaluatorSourceCodeLanguage": {
+   "title": "CodeEvaluatorSourceCodeLanguage",
+   "type": "string",
+   "enum": [
+    "PYTHON",
+    "TYPESCRIPT"
+   ]
+  },
+  "CreateCodeEvaluatorRequest": {
+   "title": "CreateCodeEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "code"
+    },
+    "sourceCode": {
+     "type": "string"
+    },
+    "sourceCodeLanguage": {
+     "$ref": "#/components/schemas/CodeEvaluatorSourceCodeLanguage"
+    }
+   },
+   "required": [
+    "name",
+    "type",
+    "sourceCode",
+    "sourceCodeLanguage"
+   ]
+  },
+  "CreateDecisionModelEvaluatorRequest": {
+   "title": "CreateDecisionModelEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "decision_model"
+    },
+    "questions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionModelQuestion"
+     }
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig"
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingInput"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "type",
+    "questions",
+    "modelConfig",
+    "variableMapping"
+   ]
+  },
+  "CreateEvaluationRuleRequest": {
+   "title": "CreateEvaluationRuleRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "target": {
+     "$ref": "#/components/schemas/EvaluationRuleTarget",
+     "nullable": true
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "sampling": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "filter": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleFilter"
+     },
+     "nullable": true
+    },
+    "evaluatorAssignments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleEvaluatorAssignmentInput"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "enabled",
+    "evaluatorAssignments"
+   ]
+  },
+  "CreateEvaluatorRequest": {
+   "title": "CreateEvaluatorRequest",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "llm_as_judge"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/CreateLlmAsJudgeEvaluatorRequest"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "CreateLlmAsJudgeEvaluatorRequest"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "code"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/CreateCodeEvaluatorRequest"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "CreateCodeEvaluatorRequest"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "decision_model"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/CreateDecisionModelEvaluatorRequest"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "CreateDecisionModelEvaluatorRequest"
+    }
+   ]
+  },
+  "CreateLlmAsJudgeEvaluatorRequest": {
+   "title": "CreateLlmAsJudgeEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "llm_as_judge"
+    },
+    "prompt": {
+     "$ref": "#/components/schemas/EvaluatorChatPromptInput"
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig",
+     "nullable": true
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingInput"
+     },
+     "nullable": true
+    },
+    "outputDefinition": {
+     "$ref": "#/components/schemas/EvaluatorOutputDefinition"
+    }
+   },
+   "required": [
+    "name",
+    "type",
+    "prompt",
+    "outputDefinition"
+   ]
+  },
+  "Creator": {
+   "title": "Creator",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   },
+   "required": [
+    "id",
+    "name"
+   ]
+  },
+  "DateTimeEvaluationRuleFilter": {
+   "title": "DateTimeEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleNumberFilterOperator"
+    },
+    "value": {
+     "type": "string",
+     "format": "date-time"
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "DecisionModelBooleanCriteria": {
+   "title": "DecisionModelBooleanCriteria",
+   "type": "object",
+   "properties": {
+    "true": {
+     "$ref": "#/components/schemas/DecisionModelBooleanCriterion",
+     "nullable": true
+    },
+    "false": {
+     "$ref": "#/components/schemas/DecisionModelBooleanCriterion",
+     "nullable": true
+    }
+   }
+  },
+  "DecisionModelBooleanCriterion": {
+   "title": "DecisionModelBooleanCriterion",
+   "type": "object",
+   "properties": {
+    "description": {
+     "$ref": "#/components/schemas/DecisionModelEntry"
+    }
+   },
+   "required": [
+    "description"
+   ]
+  },
+  "DecisionModelBooleanQuestion": {
+   "title": "DecisionModelBooleanQuestion",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "scoreName": {
+     "type": "string"
+    },
+    "instructions": {
+     "$ref": "#/components/schemas/DecisionModelEntry"
+    },
+    "criteria": {
+     "$ref": "#/components/schemas/DecisionModelBooleanCriteria",
+     "nullable": true
+    }
+   },
+   "required": [
+    "id",
+    "scoreName",
+    "instructions"
+   ]
+  },
+  "DecisionModelChoiceCriterion": {
+   "title": "DecisionModelChoiceCriterion",
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "description": {
+     "$ref": "#/components/schemas/DecisionModelEntry",
+     "nullable": true
+    }
+   },
+   "required": [
+    "value"
+   ]
+  },
+  "DecisionModelChoiceQuestion": {
+   "title": "DecisionModelChoiceQuestion",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "scoreName": {
+     "type": "string"
+    },
+    "instructions": {
+     "$ref": "#/components/schemas/DecisionModelEntry"
+    },
+    "criteria": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionModelChoiceCriterion"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "scoreName",
+    "instructions",
+    "criteria"
+   ]
+  },
+  "DecisionModelEntry": {
+   "title": "DecisionModelEntry",
+   "oneOf": [
+    {
+     "type": "string",
+     "title": "String"
+    },
+    {
+     "type": "object",
+     "additionalProperties": true,
+     "title": "Object"
+    },
+    {
+     "type": "array",
+     "items": {},
+     "title": "Array"
+    },
+    {
+     "type": "number",
+     "format": "double",
+     "title": "DoubleNumber"
+    },
+    {
+     "type": "boolean",
+     "title": "Boolean"
+    }
+   ]
+  },
+  "DecisionModelEvaluator": {
+   "title": "DecisionModelEvaluator",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "decision_model"
+    },
+    "questions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionModelQuestion"
+     }
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingRead"
+     }
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig"
+    }
+   },
+   "required": [
+    "type",
+    "questions",
+    "variables",
+    "variableMapping",
+    "modelConfig"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorBase"
+    }
+   ]
+  },
+  "DecisionModelQuestion": {
+   "title": "DecisionModelQuestion",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "choice"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/DecisionModelChoiceQuestion"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "DecisionModelChoiceQuestion"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "score"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/DecisionModelScoreQuestion"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "DecisionModelScoreQuestion"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "boolean"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/DecisionModelBooleanQuestion"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "DecisionModelBooleanQuestion"
+    }
+   ]
+  },
+  "DecisionModelScoreCriterion": {
+   "title": "DecisionModelScoreCriterion",
+   "type": "object",
+   "properties": {
+    "description": {
+     "$ref": "#/components/schemas/DecisionModelEntry"
+    }
+   },
+   "required": [
+    "description"
+   ]
+  },
+  "DecisionModelScoreQuestion": {
+   "title": "DecisionModelScoreQuestion",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "scoreName": {
+     "type": "string"
+    },
+    "instructions": {
+     "$ref": "#/components/schemas/DecisionModelEntry"
+    },
+    "criteria": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionModelScoreCriterion"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "scoreName",
+    "instructions",
+    "criteria"
+   ]
+  },
+  "EvaluationRule": {
+   "title": "EvaluationRule",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "target": {
+     "type": "string",
+     "nullable": true
+    },
+    "createdBy": {
+     "$ref": "#/components/schemas/Creator",
+     "nullable": true
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "sampling": {
+     "type": "number",
+     "format": "double"
+    },
+    "filter": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleReadFilter"
+     }
+    },
+    "evaluatorAssignments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluatorAssignment"
+     }
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "updatedAt": {
+     "type": "string",
+     "format": "date-time"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "createdBy",
+    "enabled",
+    "sampling",
+    "filter",
+    "evaluatorAssignments",
+    "createdAt",
+    "updatedAt"
+   ]
+  },
+  "EvaluationRuleArrayOptionsFilterOperator": {
+   "title": "EvaluationRuleArrayOptionsFilterOperator",
+   "type": "string",
+   "enum": [
+    "any of",
+    "none of",
+    "all of"
+   ]
+  },
+  "EvaluationRuleAssignment": {
+   "title": "EvaluationRuleAssignment",
+   "type": "object",
+   "properties": {
+    "evaluationRuleId": {
+     "type": "string"
+    },
+    "variableMappingOverride": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMapping"
+     },
+     "nullable": true
+    }
+   },
+   "required": [
+    "evaluationRuleId"
+   ]
+  },
+  "EvaluationRuleBooleanFilterOperator": {
+   "title": "EvaluationRuleBooleanFilterOperator",
+   "type": "string",
+   "enum": [
+    "=",
+    "<>"
+   ]
+  },
+  "EvaluationRuleEvaluatorAssignmentInput": {
+   "title": "EvaluationRuleEvaluatorAssignmentInput",
+   "type": "object",
+   "properties": {
+    "evaluatorId": {
+     "type": "string"
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingInput"
+     },
+     "nullable": true
+    }
+   },
+   "required": [
+    "evaluatorId"
+   ]
+  },
+  "EvaluationRuleFilter": {
+   "title": "EvaluationRuleFilter",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "datetime"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/DateTimeEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "DateTimeEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "string"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/StringEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "StringEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "number"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/NumberEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "NumberEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "stringOptions"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/StringOptionsEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "StringOptionsEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "categoryOptions"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/CategoryOptionsEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "CategoryOptionsEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "arrayOptions"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/ArrayOptionsEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "ArrayOptionsEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "stringObject"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/StringObjectEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "StringObjectEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "numberObject"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/NumberObjectEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "NumberObjectEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "boolean"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/BooleanEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "BooleanEvaluationRuleFilter"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "null"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/NullEvaluationRuleFilter"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "NullEvaluationRuleFilter"
+    }
+   ]
+  },
+  "EvaluationRuleNullFilterOperator": {
+   "title": "EvaluationRuleNullFilterOperator",
+   "type": "string",
+   "enum": [
+    "is null",
+    "is not null"
+   ]
+  },
+  "EvaluationRuleNumberFilterOperator": {
+   "title": "EvaluationRuleNumberFilterOperator",
+   "type": "string",
+   "enum": [
+    "=",
+    ">",
+    "<",
+    ">=",
+    "<="
+   ]
+  },
+  "EvaluationRuleOptionsFilterOperator": {
+   "title": "EvaluationRuleOptionsFilterOperator",
+   "type": "string",
+   "enum": [
+    "any of",
+    "none of"
+   ]
+  },
+  "EvaluationRuleReadFilter": {
+   "title": "EvaluationRuleReadFilter",
+   "oneOf": [
+    {
+     "$ref": "#/components/schemas/EvaluationRuleReadFilterWithKey"
+    },
+    {
+     "$ref": "#/components/schemas/EvaluationRuleReadFilterBase"
+    }
+   ]
+  },
+  "EvaluationRuleReadFilterBase": {
+   "title": "EvaluationRuleReadFilterBase",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "type": "string"
+    },
+    "value": {
+     "nullable": true
+    }
+   },
+   "required": [
+    "type",
+    "column",
+    "operator"
+   ]
+  },
+  "EvaluationRuleReadFilterWithKey": {
+   "title": "EvaluationRuleReadFilterWithKey",
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluationRuleReadFilterBase"
+    }
+   ]
+  },
+  "EvaluationRuleStringFilterOperator": {
+   "title": "EvaluationRuleStringFilterOperator",
+   "type": "string",
+   "enum": [
+    "=",
+    "contains",
+    "does not contain",
+    "starts with",
+    "ends with",
+    "is not empty"
+   ]
+  },
+  "EvaluationRuleStringObjectFilterOperator": {
+   "title": "EvaluationRuleStringObjectFilterOperator",
+   "type": "string",
+   "enum": [
+    "=",
+    "contains",
+    "does not contain",
+    "starts with",
+    "ends with",
+    "is set",
+    "is not set"
+   ]
+  },
+  "EvaluationRuleTarget": {
+   "title": "EvaluationRuleTarget",
+   "type": "string",
+   "enum": [
+    "observation",
+    "trace"
+   ]
+  },
+  "Evaluator": {
+   "title": "Evaluator",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "llm_as_judge"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/LlmAsJudgeEvaluator"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "LlmAsJudgeEvaluator"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "code"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/CodeEvaluator"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "CodeEvaluator"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "decision_model"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/DecisionModelEvaluator"
+      }
+     ],
+     "required": [
+      "type"
+     ],
+     "title": "DecisionModelEvaluator"
+    }
+   ]
+  },
+  "EvaluatorAssignment": {
+   "title": "EvaluatorAssignment",
+   "type": "object",
+   "properties": {
+    "evaluatorId": {
+     "type": "string"
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMapping"
+     },
+     "nullable": true
+    }
+   },
+   "required": [
+    "evaluatorId",
+    "variableMapping"
+   ]
+  },
+  "EvaluatorBase": {
+   "title": "EvaluatorBase",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "createdBy": {
+     "$ref": "#/components/schemas/Creator",
+     "nullable": true
+    },
+    "status": {
+     "$ref": "#/components/schemas/EvaluatorStatus"
+    },
+    "pausedAt": {
+     "type": "string",
+     "format": "date-time",
+     "nullable": true
+    },
+    "pausedReason": {
+     "type": "string",
+     "nullable": true
+    },
+    "pausedMessage": {
+     "type": "string",
+     "nullable": true
+    },
+    "evaluationRuleAssignments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleAssignment"
+     }
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "updatedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "versionId": {
+     "type": "string"
+    },
+    "version": {
+     "type": "integer"
+    },
+    "versionCreatedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "versionCreatedBy": {
+     "$ref": "#/components/schemas/Creator",
+     "nullable": true
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "description",
+    "createdBy",
+    "status",
+    "pausedAt",
+    "pausedReason",
+    "pausedMessage",
+    "evaluationRuleAssignments",
+    "createdAt",
+    "updatedAt",
+    "versionId",
+    "version",
+    "versionCreatedAt",
+    "versionCreatedBy"
+   ]
+  },
+  "EvaluatorChatMessage": {
+   "title": "EvaluatorChatMessage",
+   "type": "object",
+   "properties": {
+    "role": {
+     "$ref": "#/components/schemas/EvaluatorChatMessageRole"
+    },
+    "content": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "role",
+    "content"
+   ]
+  },
+  "EvaluatorChatMessageRole": {
+   "title": "EvaluatorChatMessageRole",
+   "type": "string",
+   "enum": [
+    "system",
+    "user",
+    "assistant"
+   ]
+  },
+  "EvaluatorChatPrompt": {
+   "title": "EvaluatorChatPrompt",
+   "type": "array",
+   "items": {
+    "$ref": "#/components/schemas/EvaluatorChatMessage"
+   }
+  },
+  "EvaluatorChatPromptInput": {
+   "title": "EvaluatorChatPromptInput",
+   "oneOf": [
+    {
+     "type": "string",
+     "title": "String"
+    },
+    {
+     "$ref": "#/components/schemas/EvaluatorChatPrompt"
+    }
+   ]
+  },
+  "EvaluatorModelConfig": {
+   "title": "EvaluatorModelConfig",
+   "type": "object",
+   "properties": {
+    "provider": {
+     "type": "string"
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "provider",
+    "model"
+   ]
+  },
+  "EvaluatorOutputDefinition": {
+   "title": "EvaluatorOutputDefinition",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "NUMERIC"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorNumericScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorNumericScore"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "BOOLEAN"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorBooleanScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorBooleanScore"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "CATEGORICAL"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorCategoricalScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorCategoricalScore"
+    }
+   ]
+  },
+  "EvaluatorOutputDefinitionBase": {
+   "title": "EvaluatorOutputDefinitionBase",
+   "type": "object",
+   "properties": {
+    "scoreReasoningInstructions": {
+     "type": "string",
+     "nullable": true
+    },
+    "scoreValueInstructions": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "EvaluatorStatus": {
+   "title": "EvaluatorStatus",
+   "type": "string",
+   "enum": [
+    "active",
+    "paused"
+   ]
+  },
+  "LegacyEvaluationObject": {
+   "title": "LegacyEvaluationObject",
+   "type": "string",
+   "enum": [
+    "trace",
+    "span",
+    "generation",
+    "event",
+    "agent",
+    "tool",
+    "chain",
+    "retriever",
+    "evaluator",
+    "embedding",
+    "guardrail",
+    "dataset_item"
+   ]
+  },
+  "LegacyPromptVariableMapping": {
+   "title": "LegacyPromptVariableMapping",
+   "type": "object",
+   "properties": {
+    "mappingType": {
+     "type": "string",
+     "const": "legacy"
+    },
+    "variable": {
+     "type": "string"
+    },
+    "langfuseObject": {
+     "$ref": "#/components/schemas/LegacyEvaluationObject"
+    },
+    "objectName": {
+     "type": "string",
+     "nullable": true
+    },
+    "source": {
+     "type": "string"
+    },
+    "jsonPath": {
+     "type": "string",
+     "nullable": true
+    }
+   },
+   "required": [
+    "mappingType",
+    "variable",
+    "langfuseObject",
+    "objectName",
+    "source"
+   ]
+  },
+  "LlmAsJudgeEvaluator": {
+   "title": "LlmAsJudgeEvaluator",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "llm_as_judge"
+    },
+    "prompt": {
+     "$ref": "#/components/schemas/EvaluatorChatPrompt"
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingRead"
+     },
+     "nullable": true
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig",
+     "nullable": true
+    },
+    "outputDefinition": {
+     "$ref": "#/components/schemas/PublicEvaluatorOutputDefinition"
+    }
+   },
+   "required": [
+    "type",
+    "prompt",
+    "variables",
+    "variableMapping",
+    "modelConfig",
+    "outputDefinition"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorBase"
+    }
+   ]
+  },
+  "NullEvaluationRuleFilter": {
+   "title": "NullEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleNullFilterOperator"
+    },
+    "value": {
+     "type": "string",
+     "const": ""
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "NumberEvaluationRuleFilter": {
+   "title": "NumberEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleNumberFilterOperator"
+    },
+    "value": {
+     "type": "number",
+     "format": "double"
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "NumberObjectEvaluationRuleFilter": {
+   "title": "NumberObjectEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleNumberFilterOperator"
+    },
+    "value": {
+     "type": "number",
+     "format": "double"
+    }
+   },
+   "required": [
+    "column",
+    "key",
+    "operator",
+    "value"
+   ]
+  },
+  "PromptVariableMapping": {
+   "title": "PromptVariableMapping",
+   "oneOf": [
+    {
+     "$ref": "#/components/schemas/PromptVariableMappingRead"
+    },
+    {
+     "$ref": "#/components/schemas/LegacyPromptVariableMapping"
+    }
+   ]
+  },
+  "PromptVariableMappingInput": {
+   "title": "PromptVariableMappingInput",
+   "type": "object",
+   "properties": {
+    "variable": {
+     "type": "string"
+    },
+    "source": {
+     "$ref": "#/components/schemas/PromptVariableMappingSource"
+    },
+    "jsonPath": {
+     "type": "string",
+     "nullable": true
+    }
+   },
+   "required": [
+    "variable",
+    "source"
+   ]
+  },
+  "PromptVariableMappingRead": {
+   "title": "PromptVariableMappingRead",
+   "type": "object",
+   "properties": {
+    "variable": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string",
+     "nullable": true
+    },
+    "jsonPath": {
+     "type": "string",
+     "nullable": true
+    }
+   },
+   "required": [
+    "variable",
+    "source"
+   ]
+  },
+  "PromptVariableMappingSource": {
+   "title": "PromptVariableMappingSource",
+   "type": "string",
+   "enum": [
+    "input",
+    "output",
+    "metadata",
+    "tool_calls",
+    "expected_output",
+    "experiment_item_metadata",
+    "threads"
+   ]
+  },
+  "PublicEvaluatorBooleanScore": {
+   "title": "PublicEvaluatorBooleanScore",
+   "type": "object",
+   "properties": {
+    "dataType": {
+     "type": "string",
+     "const": "BOOLEAN"
+    }
+   },
+   "required": [
+    "dataType"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorOutputDefinitionBase"
+    }
+   ]
+  },
+  "PublicEvaluatorCategoricalScore": {
+   "title": "PublicEvaluatorCategoricalScore",
+   "type": "object",
+   "properties": {
+    "dataType": {
+     "type": "string",
+     "const": "CATEGORICAL"
+    },
+    "categories": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "shouldAllowMultipleMatches": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "dataType",
+    "categories",
+    "shouldAllowMultipleMatches"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorOutputDefinitionBase"
+    }
+   ]
+  },
+  "PublicEvaluatorNumericScore": {
+   "title": "PublicEvaluatorNumericScore",
+   "type": "object",
+   "properties": {
+    "dataType": {
+     "type": "string",
+     "const": "NUMERIC"
+    },
+    "minValue": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "maxValue": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    }
+   },
+   "required": [
+    "dataType"
+   ],
+   "allOf": [
+    {
+     "$ref": "#/components/schemas/EvaluatorOutputDefinitionBase"
+    }
+   ]
+  },
+  "PublicEvaluatorOutputDefinition": {
+   "title": "PublicEvaluatorOutputDefinition",
+   "oneOf": [
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "NUMERIC"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorNumericScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorNumericScore"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "BOOLEAN"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorBooleanScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorBooleanScore"
+    },
+    {
+     "type": "object",
+     "allOf": [
+      {
+       "type": "object",
+       "properties": {
+        "dataType": {
+         "type": "string",
+         "enum": [
+          "CATEGORICAL"
+         ]
+        }
+       }
+      },
+      {
+       "$ref": "#/components/schemas/PublicEvaluatorCategoricalScore"
+      }
+     ],
+     "required": [
+      "dataType"
+     ],
+     "title": "PublicEvaluatorCategoricalScore"
+    }
+   ]
+  },
+  "StringEvaluationRuleFilter": {
+   "title": "StringEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleStringFilterOperator"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "StringObjectEvaluationRuleFilter": {
+   "title": "StringObjectEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleStringObjectFilterOperator"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "column",
+    "key",
+    "operator",
+    "value"
+   ]
+  },
+  "StringOptionsEvaluationRuleFilter": {
+   "title": "StringOptionsEvaluationRuleFilter",
+   "type": "object",
+   "properties": {
+    "column": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/components/schemas/EvaluationRuleOptionsFilterOperator"
+    },
+    "value": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "column",
+    "operator",
+    "value"
+   ]
+  },
+  "UpdateCodeEvaluatorRequest": {
+   "title": "UpdateCodeEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "code"
+    },
+    "sourceCode": {
+     "type": "string"
+    },
+    "sourceCodeLanguage": {
+     "$ref": "#/components/schemas/CodeEvaluatorSourceCodeLanguage"
+    }
+   },
+   "required": [
+    "type",
+    "sourceCode",
+    "sourceCodeLanguage"
+   ]
+  },
+  "UpdateDecisionModelEvaluatorRequest": {
+   "title": "UpdateDecisionModelEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "decision_model"
+    },
+    "questions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionModelQuestion"
+     }
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig"
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingInput"
+     }
+    }
+   },
+   "required": [
+    "type",
+    "questions",
+    "modelConfig",
+    "variableMapping"
+   ]
+  },
+  "UpdateEvaluationRuleRequest": {
+   "title": "UpdateEvaluationRuleRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "enabled": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "sampling": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "filter": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleFilter"
+     },
+     "nullable": true
+    },
+    "evaluatorAssignments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EvaluationRuleEvaluatorAssignmentInput"
+     },
+     "nullable": true
+    }
+   }
+  },
+  "UpdateEvaluatorMetadataRequest": {
+   "title": "UpdateEvaluatorMetadataRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "UpdateEvaluatorRequest": {
+   "title": "UpdateEvaluatorRequest",
+   "oneOf": [
+    {
+     "$ref": "#/components/schemas/UpdateEvaluatorMetadataRequest"
+    },
+    {
+     "$ref": "#/components/schemas/UpdateLlmAsJudgeEvaluatorRequest"
+    },
+    {
+     "$ref": "#/components/schemas/UpdateCodeEvaluatorRequest"
+    },
+    {
+     "$ref": "#/components/schemas/UpdateDecisionModelEvaluatorRequest"
+    }
+   ]
+  },
+  "UpdateLlmAsJudgeEvaluatorRequest": {
+   "title": "UpdateLlmAsJudgeEvaluatorRequest",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "description": {
+     "type": "string",
+     "nullable": true
+    },
+    "type": {
+     "type": "string",
+     "const": "llm_as_judge"
+    },
+    "prompt": {
+     "$ref": "#/components/schemas/EvaluatorChatPromptInput"
+    },
+    "modelConfig": {
+     "$ref": "#/components/schemas/EvaluatorModelConfig",
+     "nullable": true
+    },
+    "variableMapping": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/PromptVariableMappingInput"
+     },
+     "nullable": true
+    },
+    "outputDefinition": {
+     "$ref": "#/components/schemas/EvaluatorOutputDefinition"
+    }
+   },
+   "required": [
+    "type",
+    "prompt",
+    "outputDefinition"
+   ]
+  }
+ }
+}

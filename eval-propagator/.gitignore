@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+plan.md
+plan.json
+drift.md
+.env
+
+# Local working notes (never published)
+.session-history/

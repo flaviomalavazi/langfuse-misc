@@ -1,0 +1,7 @@
+# Family-level metadata for task-completion. Lifecycle is set per major; versions live in v<major>.<minor>.yaml.
+key: task-completion
+title: Agent task completion
+owner: ai-platform
+labels: [agents, quality]
+majors:
+  1: {lifecycle: active}

@@ -1,0 +1,11 @@
+# Platform-wide settings. Owned by the platform team (see ci/CODEOWNERS.example).
+# Projects live in projects/<name>.yaml, one file per Langfuse project.
+settings:
+  managedBy: ai-platform                       # shown on every managed evaluator in the Langfuse UI
+  defaultHost: https://cloud.langfuse.com      # a project's `host` overrides this (e.g. US region or self-hosted)
+  defaultUpdates: auto       # how projects without `updates:` receive new catalog versions: auto | manual
+  evaluatorNamePattern: "platform.{key}.v{major}"   # also the score name, so scores sort together
+  ruleNamePattern: "{evaluatorName}"
+  ruleNameWithSuffixPattern: "{evaluatorName}#{suffix}"
+  onDrift: overwrite        # managed evaluator edited in the UI: overwrite | fail | skip
+  removalMode: disable      # evaluator no longer wanted: disable its rules (default) or delete (scores are kept)

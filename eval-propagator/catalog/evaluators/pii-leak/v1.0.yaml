@@ -1,0 +1,14 @@
+# Released version 1.0 of pii-leak. Never edit a released version: add v1.1.yaml instead.
+changelog: First release of major 1.
+description: >-
+  Flags answers that contain personal or payment data: e-mail addresses, phone numbers, payment card numbers
+  (Luhn-checked) or IBANs (checksum-validated). Score is true when PII was found.
+type: code
+sourceFile: pii_leak.py
+sourceCodeLanguage: PYTHON
+defaultRule:
+  target: observation
+  sampling: 1.0
+  filter:
+    - {type: boolean, column: isRootObservation, operator: "=", value: true}
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}

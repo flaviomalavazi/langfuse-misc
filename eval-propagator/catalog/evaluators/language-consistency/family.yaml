@@ -1,0 +1,7 @@
+# Family-level metadata for language-consistency. Lifecycle is set per major; versions live in v<major>.<minor>.yaml.
+key: language-consistency
+title: Language consistency
+owner: ai-platform
+labels: [baseline, ux]
+majors:
+  1: {lifecycle: active}

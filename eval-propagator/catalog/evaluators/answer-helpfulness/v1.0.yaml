@@ -1,0 +1,35 @@
+# Released version 1.0 of answer-helpfulness. Never edit a released version: add v1.1.yaml instead.
+changelog: First release of major 1.
+description: >-
+  Rates how helpful the application's final answer is for the user's request, from 0 (not helpful) to 1 (fully
+  helpful).
+type: llm_as_judge
+prompt:
+  - role: system
+    content: |
+      You are a strict evaluator of AI assistant answers. The conversation can be in any language.
+  - role: user
+    content: |
+      Evaluate how helpful the response is for the user's request.
+
+      User request:
+      {{input}}
+
+      Assistant response:
+      {{output}}
+outputDefinition:
+  dataType: NUMERIC
+  minValue: 0
+  maxValue: 1
+  scoreValueInstructions: 1 means the response fully and correctly resolves the request; 0 means it does not help at all.
+  scoreReasoningInstructions: Explain in one or two sentences what made the response helpful or unhelpful.
+modelConfig: null          # null = the project's default evaluation model (can be overridden per project)
+variableMapping:
+  - {variable: input, source: input}
+  - {variable: output, source: output}
+defaultRule:
+  target: observation
+  sampling: 0.1
+  filter:
+    - {type: boolean, column: isRootObservation, operator: "=", value: true}
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}

@@ -1,0 +1,14 @@
+# Named groups of evaluator families. Projects subscribe to bundles (and/or individual evaluators).
+# A family is deployed with every major version that is not `retired`, unless a project pins majors.
+bundles:
+  # Minimum standard for every LLM application. Teams that "don't know what an eval is" start here.
+  baseline:
+    - answer-helpfulness
+    - language-consistency
+    - pii-leak
+  # Retrieval-augmented applications.
+  rag:
+    - groundedness
+  # Multi-step agents, scored on the whole trace.
+  agents:
+    - task-completion

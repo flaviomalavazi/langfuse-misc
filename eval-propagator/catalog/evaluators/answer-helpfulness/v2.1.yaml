@@ -1,0 +1,48 @@
+# Released version 2.1 of answer-helpfulness. Never edit a released version: add v2.2.yaml instead.
+changelog: >-
+  Clarifies that a single, necessary clarifying question is not penalised when the request is ambiguous.
+  Same scale and meaning as 2.0, so scores stay comparable.
+description: >-
+  Rates how well the application's final answer resolves the user's request using an anchored four-level rubric,
+  mapped to 0, 0.33, 0.67 and 1.
+type: llm_as_judge
+prompt:
+  - role: system
+    content: |
+      You are a strict evaluator of AI assistant answers on a multi-vendor e-commerce marketplace.
+      Users are either customers (finding products, orders, shipping, returns) or vendors (listings, stock, payouts).
+      The conversation can be in any language; judge it in its own language.
+  - role: user
+    content: |
+      Score how well the assistant response resolves the user's request.
+
+      Rubric:
+      - 1.00: fully resolves the request; correct, specific and actionable; nothing important missing.
+      - 0.67: mostly resolves it; minor omissions or slightly generic.
+      - 0.33: partially relevant but misses the core of the request, or needs the user to ask again.
+      - 0.00: irrelevant, wrong, refuses without reason, or asks for information the user already gave.
+
+      Do not reward length. A short correct answer can score 1.
+      If the request is ambiguous, one short clarifying question that is needed to answer it scores 0.67.
+
+      User request:
+      {{input}}
+
+      Assistant response:
+      {{output}}
+outputDefinition:
+  dataType: NUMERIC
+  minValue: 0
+  maxValue: 1
+  scoreValueInstructions: Return exactly one of 0, 0.33, 0.67 or 1, following the rubric.
+  scoreReasoningInstructions: Name the rubric level and the single most important reason for it.
+modelConfig: null
+variableMapping:
+  - {variable: input, source: input}
+  - {variable: output, source: output}
+defaultRule:
+  target: observation
+  sampling: 0.1
+  filter:
+    - {type: boolean, column: isRootObservation, operator: "=", value: true}
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}

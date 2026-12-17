@@ -1,0 +1,7 @@
+# Copy to .github/CODEOWNERS. The platform team owns the catalog and the tool; each team owns its project file,
+# so a team can change its own evaluator setup (including when to take new versions) with its own review.
+*                                   @your-org/ai-platform
+/projects/search-assistant.yaml     @your-org/search-team @your-org/ai-platform
+/projects/vendor-copilot.yaml     @your-org/vendor-tools-team @your-org/ai-platform
+/projects/customer-support-bot.yaml  @your-org/customer-care-team @your-org/ai-platform
+/ledger/                            @your-org/ai-platform

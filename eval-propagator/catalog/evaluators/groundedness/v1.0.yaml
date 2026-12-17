@@ -1,0 +1,41 @@
+# Released version 1.0 of groundedness. Never edit a released version: add v1.1.yaml instead.
+changelog: First release of major 1.
+description: >-
+  Classifies whether the answer is supported by the retrieved context: grounded, partially_grounded or ungrounded.
+type: llm_as_judge
+prompt:
+  - role: system
+    content: You verify whether an answer is supported by the provided context. Do not use outside knowledge.
+  - role: user
+    content: |
+      Question:
+      {{input}}
+
+      Retrieved context:
+      {{context}}
+
+      Answer:
+      {{output}}
+
+      Classify the answer:
+      - grounded: every factual claim is supported by the context.
+      - partially_grounded: some claims are supported, at least one is not.
+      - ungrounded: the main claims are not supported by, or contradict, the context.
+outputDefinition:
+  dataType: CATEGORICAL
+  categories: [grounded, partially_grounded, ungrounded]
+  shouldAllowMultipleMatches: false
+  scoreReasoningInstructions: Quote the unsupported claim, if any.
+modelConfig: null
+# Default convention: applications put retrieved chunks in metadata.retrieved_context.
+# Projects that store context elsewhere override this mapping in projects/<name>.yaml.
+variableMapping:
+  - {variable: input, source: input}
+  - {variable: output, source: output}
+  - {variable: context, source: metadata, jsonPath: "$.retrieved_context"}
+defaultRule:
+  target: observation
+  sampling: 0.2
+  filter:
+    - {type: boolean, column: isRootObservation, operator: "=", value: true}
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}

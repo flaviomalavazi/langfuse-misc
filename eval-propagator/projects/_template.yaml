@@ -1,0 +1,44 @@
+# Template for a project file. Copy it to projects/<langfuse-project-name>.yaml and delete what you do not need.
+# Files whose name starts with "_" are ignored by the propagator. Full reference: docs/CATALOG_REFERENCE.md §3.
+# Check your file with:  eval-propagator validate && eval-propagator render --project <name>
+
+description: One line about the application this Langfuse project traces
+owner: your-team                    # who to contact about this project
+
+# Where the project lives. Omit to use settings.defaultHost.
+# host: https://us.cloud.langfuse.com
+
+# How this project receives new evaluator versions from the platform catalog:
+#   auto    every new version is deployed when the platform team merges it (default)
+#   manual  nothing changes until you set or change a `version` tag below; new versions show up as
+#           "update available" in plans, and evaluators without a tag are left exactly as deployed
+updates: auto
+
+# What to run. List bundles with `eval-propagator catalog`.
+bundles: [baseline]
+# evaluators: [groundedness]        # single evaluators on top of the bundles
+# exclude: [language-consistency]   # drop evaluators the bundles would bring
+
+# Judge model for every platform LLM evaluator in this project. Its provider must match an LLM connection
+# in the Langfuse project. Omit to use the catalog's choice (usually the project's default evaluation model).
+# modelConfig: {provider: openai, model: gpt-4.1-mini}
+
+# Per-evaluator settings. Every field is optional; unset fields keep the catalog default.
+overrides:
+  answer-helpfulness:
+    # version: "2.1"         # pin an exact version tag (quoted!); "2" = latest 2.x; ["1.0", "2.1"] = two majors
+    # updates: manual        # this evaluator only: wait for a version tag even if the project is on auto
+    # sampling: 0.25         # fraction of matching observations/traces to evaluate (0-1)
+    # extraFilter:           # appended to the catalog filter, e.g. only some trace names
+    #   - {type: stringOptions, column: traceName, operator: "any of", value: [my-chat]}
+    # filter: [...]          # replaces the catalog filter entirely (rarely needed)
+    # enabled: false         # keep the evaluator but stop scoring in this project
+  # groundedness:
+  #   variableMapping:       # where your data lives, if not where the catalog expects it
+  #     - {variable: input, source: input}
+  #     - {variable: output, source: output}
+  #     - {variable: context, source: metadata, jsonPath: "$.retrieved_context"}
+  # task-completion:
+  #   rules:                 # several rules for one evaluator, e.g. one per agent
+  #     - suffix: listing-agent
+  #       filter: [{type: stringOptions, column: traceName, operator: "any of", value: [listing-agent]}]

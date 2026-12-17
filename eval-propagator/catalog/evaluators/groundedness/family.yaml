@@ -1,0 +1,7 @@
+# Family-level metadata for groundedness. Lifecycle is set per major; versions live in v<major>.<minor>.yaml.
+key: groundedness
+title: Groundedness (RAG)
+owner: ai-platform
+labels: [rag, quality]
+majors:
+  1: {lifecycle: active}

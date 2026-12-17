@@ -1,0 +1,90 @@
+# Pull request: validate, run the tests, and comment the exact plan for every project this PR changes.
+# A project is "changed" when its desired state differs from the base branch: its own projects/<name>.yaml changed,
+# or a catalog version, bundle or setting it uses changed. Projects pinned to a version are not touched by catalog
+# releases until their own file changes the pin.
+name: eval-catalog / plan
+
+on:
+  pull_request:
+    paths: ["catalog/**", "projects/**", "settings.yaml", "src/**", "tests/**", "pyproject.toml"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      BASE: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # change detection compares with the base branch
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+
+      # Released catalog versions (catalog/evaluators/<key>/v<major>.<minor>.yaml and their source files) are
+      # immutable: teams pin them. The platform team can bypass the check for a version nobody runs yet with the
+      # `allow-version-edit` label.
+      - name: Validate catalog, settings and project files
+        env:
+          ALLOW_EDIT: ${{ contains(github.event.pull_request.labels.*.name, 'allow-version-edit') }}
+        run: |
+          if [ "$ALLOW_EDIT" = "true" ]; then eval-propagator validate; else eval-propagator validate --base "$BASE"; fi
+      - name: Unit tests
+        run: pytest -q
+
+      - name: Projects affected by this PR
+        id: affected
+        run: echo "projects=$(eval-propagator affected --base "$BASE" --format json)" >> "$GITHUB_OUTPUT"
+
+      # Expose every LANGFUSE_* repository secret (per-project keys or the LANGFUSE_PROJECT_KEYS map) to the job.
+      # Values stay masked in logs. Forks get no secrets, so the plan falls back to --offline.
+      - name: Export Langfuse keys
+        env: { ALL_SECRETS: "${{ toJSON(secrets) }}" }
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          for k, v in json.loads(os.environ["ALL_SECRETS"]).items():
+              if k.startswith("LANGFUSE_") and "\n" not in v:
+                  print(f"{k}={v}")
+          PY
+
+      - name: Plan the affected projects (read-only)
+        id: plan
+        env:
+          PROJECTS: ${{ steps.affected.outputs.projects }}
+        run: |
+          set +e
+          ARGS=()
+          for p in $(echo "$PROJECTS" | python -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
+            ARGS+=(--project "$p")
+          done
+          if [ ${#ARGS[@]} -eq 0 ]; then
+            printf '## Evaluator propagation plan\n\nNo project changes with this PR.\n' > plan.md
+            echo "exitcode=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if env | grep -q '^LANGFUSE_'; then
+            eval-propagator plan "${ARGS[@]}" --markdown-out plan.md --json-out plan.json --detailed-exitcode
+          else
+            eval-propagator plan --offline "${ARGS[@]}" --markdown-out plan.md --json-out plan.json --detailed-exitcode
+          fi
+          echo "exitcode=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Comment plan on the PR
+        if: always() && hashFiles('plan.md') != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file plan.md --edit-last \
+            || gh pr comment "${{ github.event.pull_request.number }}" --body-file plan.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: plan, path: "plan.*", if-no-files-found: ignore }
+
+      # 0 = no changes, 2 = changes (fine for a PR), 1 = errors or blocked actions (fail the PR)
+      - name: Fail on errors or blocked actions
+        if: steps.plan.outputs.exitcode == '1'
+        run: exit 1

@@ -1,0 +1,17 @@
+# A mature team: RAG application with its own context location and a dedicated judge model via LiteLLM.
+# It takes every new catalog version as soon as the platform team merges it (updates: auto).
+description: Product search and recommendation assistant for marketplace customers
+owner: search-team
+updates: auto
+bundles: [baseline, rag]
+modelConfig: {provider: litellm, model: gpt-4.1-mini}   # every platform judge in this project uses this model
+overrides:
+  groundedness:
+    sampling: 0.5
+    variableMapping:
+      - {variable: input, source: input}
+      - {variable: output, source: output}
+      - {variable: context, source: metadata, jsonPath: "$.rag.chunks"}
+  answer-helpfulness:
+    extraFilter:
+      - {type: stringOptions, column: traceName, operator: "any of", value: [search-chat]}

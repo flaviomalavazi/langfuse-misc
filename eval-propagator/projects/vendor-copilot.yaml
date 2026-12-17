@@ -1,0 +1,24 @@
+# An agent team that reviews every evaluator change before it reaches its project (updates: manual).
+# Each evaluator is pinned to an exact version tag. New catalog versions are reported in the plan as
+# "update available" and are deployed only when this file changes the tag.
+description: Back-office copilot that helps vendors manage listings and payouts
+owner: vendor-tools-team
+updates: manual
+bundles: [baseline, agents]
+exclude: [language-consistency]     # this product supports a single language by design
+overrides:
+  answer-helpfulness:
+    version: ["1.0", "2.0"]         # run both majors side by side while dashboards move to v2
+  pii-leak:
+    version: "1.0"
+    sampling: 0.5
+  task-completion:
+    version: "1.0"
+    rules:
+      - suffix: listing-agent
+        filter:
+          - {type: stringOptions, column: traceName, operator: "any of", value: [listing-agent]}
+      - suffix: payouts-agent
+        sampling: 0.5
+        filter:
+          - {type: stringOptions, column: traceName, operator: "any of", value: [payouts-agent]}

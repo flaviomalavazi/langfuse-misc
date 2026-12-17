@@ -1,0 +1,8 @@
+# Family-level metadata for answer-helpfulness. Lifecycle is set per major; versions live in v<major>.<minor>.yaml.
+key: answer-helpfulness
+title: Answer helpfulness
+owner: ai-platform
+labels: [baseline, quality]
+majors:
+  1: {lifecycle: deprecated, retireAfter: 2027-02-28}
+  2: {lifecycle: active}

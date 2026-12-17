@@ -1,0 +1,8 @@
+# A team new to evals: gets the baseline as is and accepts updates automatically,
+# but stays on helpfulness major 1 while it migrates its dashboards to v2.
+description: Customer support chatbot for orders, shipping, returns and refunds
+owner: customer-care-team
+bundles: [baseline]
+overrides:
+  answer-helpfulness:
+    version: "1"     # a major-only tag: new 1.x minors arrive automatically, major 2 does not

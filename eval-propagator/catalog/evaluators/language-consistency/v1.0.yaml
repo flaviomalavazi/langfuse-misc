@@ -1,0 +1,29 @@
+# Released version 1.0 of language-consistency. Never edit a released version: add v1.1.yaml instead.
+changelog: First release of major 1.
+description: >-
+  True when the assistant answers in the same language the user wrote in (for example, a question in German gets an answer in German).
+type: llm_as_judge
+prompt: |
+  Decide whether the assistant response is written in the same language as the user's message.
+  Ignore product names, brand names, code and URLs. Mixed-language responses are only acceptable when the user
+  mixed languages too.
+
+  User message:
+  {{input}}
+
+  Assistant response:
+  {{output}}
+outputDefinition:
+  dataType: BOOLEAN
+  scoreValueInstructions: true if the response language matches the user's language, false otherwise.
+  scoreReasoningInstructions: Name the user's language and the response's language.
+modelConfig: null
+variableMapping:
+  - {variable: input, source: input}
+  - {variable: output, source: output}
+defaultRule:
+  target: observation
+  sampling: 0.2
+  filter:
+    - {type: boolean, column: isRootObservation, operator: "=", value: true}
+    - {type: stringOptions, column: environment, operator: "any of", value: [production]}
